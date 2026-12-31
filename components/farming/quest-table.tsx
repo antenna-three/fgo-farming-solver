@@ -88,7 +88,7 @@ export const QuestTable = ({
                   <Td colSpan={3} py={0}>
                     <Collapse in={isOpen[id]} animateOpacity>
                       <QuestItemTable
-                        dropRates={questToDrops[id]}
+                        dropRates={questToDrops[id] ?? []}
                         itemIndexes={itemIndexes}
                         lap={lap}
                       />

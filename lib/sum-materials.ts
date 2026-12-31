@@ -29,8 +29,8 @@ export const sumMaterials = (
               .filter((i) => i in materials)
               .forEach((i) => {
                 const { items, qp } = materials[i]
-                items.forEach(({ item, amount }) => {
-                  sum[item.id] += amount
+                items.forEach(([itemId, amount]) => {
+                  sum[itemId] += amount
                 })
                 sum[1] += qp
               })

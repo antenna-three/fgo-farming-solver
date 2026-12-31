@@ -18,6 +18,7 @@ export const useLocalStorage = <T>(
       if (options?.onGet != null) {
         obj = options.onGet(obj)
       }
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- browser storage is available only after mount.
       setState(obj)
     }
   }, [key])

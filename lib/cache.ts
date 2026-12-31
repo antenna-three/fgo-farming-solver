@@ -1,13 +1,8 @@
 import { promises as fs } from 'fs'
-import got, { OptionsOfJSONResponseBody, OptionsOfTextResponseBody } from 'got'
+import { fetchJson, fetchText } from './fetch-json'
 import path from 'path'
 import { getHash } from './get-hash'
 import { readJson } from './read-json'
-
-const option: OptionsOfTextResponseBody & OptionsOfJSONResponseBody = {
-  timeout: { request: 60000 },
-  retry: { limit: 10 },
-}
 
 const fetchAndWriteJson = async <T>(
   url: string,
@@ -16,18 +11,21 @@ const fetchAndWriteJson = async <T>(
   cachePath: string
 ) => {
   console.log(`fetching ${url}`)
-  const res = await got(url, option)
+  const body = await fetchText(url)
+  const data = JSON.parse(body) as T
   await fs
     .mkdir(path.dirname(hashPath), { recursive: true })
     .catch((e) => console.error(e))
-  fs.writeFile(hashPath, hash, 'utf-8').catch((e) => console.error(e))
-  fs.writeFile(cachePath, res.body, 'utf-8').catch((e) => console.error(e))
-  return JSON.parse(res.body) as T
+  await fs
+    .writeFile(cachePath, body, 'utf-8')
+    .then(() => fs.writeFile(hashPath, hash, 'utf-8'))
+    .catch((e) => console.error(e))
+  return data
 }
 
 export const fetchJsonWithCache = async <T>(url: string) => {
   if (process.env.NODE_ENV == 'production' && process.env.CI != '1')
-    return got(url, option).json<T>()
+    return fetchJson<T>(url)
   const cacheDir = path.resolve('.next/cache/atlasacademy')
   const stem = path.basename(url, '.json')
   const hashPath = path.resolve(cacheDir, `${stem}.hash.txt`)

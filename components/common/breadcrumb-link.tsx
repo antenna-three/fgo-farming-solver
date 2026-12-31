@@ -1,8 +1,8 @@
 import {
   BreadcrumbLink as ChakraBreadcrumbLink,
   BreadcrumbLinkProps,
-} from '@chakra-ui/breadcrumb'
-import { ComponentWithAs } from '@chakra-ui/system'
+} from '@chakra-ui/react'
+import { ComponentWithAs } from '@chakra-ui/react'
 import NextLink from 'next/link'
 
 export const BreadcrumbLink: ComponentWithAs<'a', BreadcrumbLinkProps> = ({

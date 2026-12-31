@@ -78,6 +78,7 @@ const Index = () => {
   const [materialResultExists, setMaterialResultExists] = useState(false)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser storage is available only after mount.
     setFarmingResultUrl(
       localStorage.getItem('farming/results')?.replace(/"/g, '') ?? ''
     )

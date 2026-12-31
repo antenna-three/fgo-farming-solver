@@ -1,5 +1,5 @@
 import fs from 'fs/promises'
-import got from 'got'
+import { fetchJson } from './fetch-json'
 import path from 'path'
 
 export const getQuestTranslation = async (): Promise<{
@@ -15,7 +15,7 @@ export const getQuestTranslation = async (): Promise<{
       const spreadsheetId = '1NY7nOVQkDyWTXhnK1KP1oPUXoN1C0SY6pMEXPcFuKyI'
       const range = "'JP Droprate Table'!D:E"
       const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}?key=${key}`
-      const res = await got(url).json<{ values: [string, string][] }>()
+      const res = await fetchJson<{ values: [string, string][] }>(url)
       const map = Object.fromEntries(
         res.values
           .filter((row) => row.length == 2)
