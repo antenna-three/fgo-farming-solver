@@ -4,10 +4,7 @@ import { entries, fromEntries } from '../utils/typed-entries'
 
 export type ReducedMaterials = {
   [key: string]: {
-    items: {
-      item: { id: number }
-      amount: number
-    }[]
+    items: [itemId: number, amount: number][]
     qp: number
   }
 }
@@ -26,10 +23,10 @@ const reduceServant = (servant: MaterialsRecord): ReducedMaterialsRecord =>
           entries(value).map(([level, { items, qp }]) => [
             level,
             {
-              items: items.map(({ item, amount }) => ({
-                item: { id: item.id },
+              items: items.map(({ item, amount }): [number, number] => [
+                item.id,
                 amount,
-              })),
+              ]),
               qp,
             },
           ])

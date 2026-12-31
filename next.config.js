@@ -2,7 +2,7 @@
  * @type {import('next').NextConfig}
  */
 
-const { withSentryConfig } = require('@sentry/nextjs')
+const { withSentryConfig } = require('@sentry/nextjs/config')
 
 const nextConfig = {
   i18n: {
@@ -32,6 +32,7 @@ const nextConfig = {
 
 const sentryWebpackPluginOptions = {
   silent: true,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
 }
 
 module.exports = withSentryConfig(nextConfig, sentryWebpackPluginOptions)

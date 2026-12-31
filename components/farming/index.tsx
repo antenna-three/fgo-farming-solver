@@ -238,7 +238,6 @@ export const Index: NextPage<FarmingIndexProps> = ({ items, quests }) => {
   ])
 
   return (
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     <form onSubmit={handleSubmit}>
       <VStack alignItems="start" spacing={8}>
         <ObjectiveFieldset objective={objective} setObjective={setObjective} />

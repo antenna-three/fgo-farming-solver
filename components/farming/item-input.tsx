@@ -1,4 +1,4 @@
-import { FormControl, FormLabel } from '@chakra-ui/form-control'
+import { FormControl, FormLabel } from '@chakra-ui/react'
 import { HStack, Input } from '@chakra-ui/react'
 import React from 'react'
 
@@ -13,7 +13,6 @@ export const ItemInput = ({
   inputValues: { [key: string]: string }
   handleChange: React.FormEventHandler
 }) => {
-  if (!(id in inputValues)) inputValues[id] = ''
   return (
     <FormControl id={`item-${id}`}>
       <HStack align="center" justify="end">
@@ -24,7 +23,7 @@ export const ItemInput = ({
           type="number"
           inputMode="numeric"
           name={id}
-          value={inputValues[id]}
+          value={inputValues[id] ?? ''}
           min={0}
           step={1}
           onChange={handleChange}

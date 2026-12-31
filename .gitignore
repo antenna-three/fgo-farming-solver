@@ -44,3 +44,6 @@ tsconfig.tsbuildinfo
 
 # Sentry
 .sentryclirc
+
+# Next.js generated type declarations
+next-env.d.ts

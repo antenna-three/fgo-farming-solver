@@ -9,8 +9,18 @@ export const getServerSideProps: GetServerSideProps<ResultProps> = async ({
   query,
   locale,
 }) => {
-  if (query == null) return { notFound: true }
-  const _query = query as { items: string; quests: string; queries: string }
+  if (
+    typeof query.items !== 'string' ||
+    typeof query.quests !== 'string' ||
+    typeof query.queries !== 'string'
+  )
+    return { notFound: true }
+  const _query = {
+    items: query.items,
+    quests: query.quests,
+    queries: query.queries,
+  }
+  const questIds = new Set(_query.quests.split(',').map((q) => q.split(':')[0]))
   const { items, quests, drop_rates } = await getDrops()
   const [localItems, localQuests] = await Promise.all([
     getLocalItems(items, locale),
@@ -47,15 +57,15 @@ export const getServerSideProps: GetServerSideProps<ResultProps> = async ({
         const quest = localQuestIndexes[id]
         return { ...quest, lap: parseInt(lap) }
       }),
-    drop_rates: drop_rates.map(
-      ({ item_id, quest_id, drop_rate_1, drop_rate_2 }) => ({
+    drop_rates: drop_rates
+      .filter((row) => questIds.has(row.quest_id))
+      .map(({ item_id, quest_id, drop_rate_1, drop_rate_2 }) => ({
         item_id: item_id,
         item_name: localItemIndexes[item_id].name,
         quest_id: quest_id,
         quest_name: localQuestIndexes[quest_id].name,
         drop_rate: drop_rate_1 ?? drop_rate_2 ?? 0,
-      })
-    ),
+      })),
   }
   const _props = {
     total_lap: props.quests.reduce((acc, { lap }) => acc + lap, 0),

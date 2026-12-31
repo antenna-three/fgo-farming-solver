@@ -1,4 +1,4 @@
-import { Input } from '@chakra-ui/input'
+import { Input } from '@chakra-ui/react'
 import {
   ChangeEventHandler,
   Dispatch,
@@ -6,16 +6,10 @@ import {
   useCallback,
   useMemo,
 } from 'react'
-import {
-  ChaldeaState,
-  createChaldeaState,
-  ServantState,
-} from '../../hooks/create-chaldea-state'
-import { noToMsId, msIdToNo } from '../../lib/to-ms-servant-id'
+import { ChaldeaState } from '../../hooks/create-chaldea-state'
+import { decodeMsServants, encodeMsServants } from '../../lib/ms-servants-code'
 import { useSelectOnFocus } from '../../hooks/use-select-on-focus'
 import { Servant } from '../../interfaces/atlas-academy'
-import { orderBy } from '../../utils/order-by'
-import { range } from '../../utils/range'
 
 export const MsServantsIo = ({
   servants,
@@ -26,29 +20,8 @@ export const MsServantsIo = ({
   state: ChaldeaState
   setState: Dispatch<SetStateAction<ChaldeaState>>
 }) => {
-  const initialState = createChaldeaState([
-    'all',
-    ...servants.map(({ id }) => id.toString()),
-  ])
   const msServants = useMemo(
-    () =>
-      Object.entries(state)
-        .filter(
-          ([id, { disabled, targets }]) =>
-            !isNaN(Number(id)) && !disabled && targets
-        )
-        .map(([id, { targets }]) => [
-          noToMsId(
-            servants.find((s) => s.id.toString() == id)?.collectionNo ?? 0
-          ),
-          targets.ascension.ranges[0].start,
-          targets.ascension.ranges[0].end,
-          ...targets.skill.ranges.flatMap(({ start, end }) => [start, end]),
-          //...targets.appendSkill.ranges.flatMap(({start, end}) => [start, end]),
-          1,
-          0,
-        ])
-        .sort(orderBy(([id]) => id)),
+    () => encodeMsServants(servants, state),
     [servants, state]
   )
   const strMsServants = useMemo(
@@ -71,71 +44,16 @@ export const MsServantsIo = ({
         )
         return
       }
-      let msServants_: number[][] = []
       try {
-        const parsed = JSON.parse(value) as unknown
-        if (
-          !(
-            Array.isArray(parsed) &&
-            parsed.every(
-              (servant): servant is number[] =>
-                Array.isArray(servant) &&
-                servant.every((status) => typeof status == 'number')
-            )
-          )
-        ) {
-          return
-        }
-        msServants_ = parsed
-      } catch (e) {
-        return
+        const parsed: unknown = JSON.parse(value)
+        setState(
+          (previous) => decodeMsServants(parsed, servants, previous) ?? previous
+        )
+      } catch {
+        // Ignore incomplete or malformed codes while editing.
       }
-      setState((state) => ({
-        ...initialState,
-        ...Object.fromEntries(
-          msServants_
-            .filter((msServant: number[]) => msIdToNo(msServant[0]) != null)
-            .map((msServant: number[]) => {
-              const no = msIdToNo(msServant[0])
-              const id = servants.find((s) => s.collectionNo == no)?.id ?? 0
-              const ascentionRanges = { start: msServant[1], end: msServant[2] }
-              const msSkill = msServant.slice(3, 9)
-              const skillRanges = range(3).reduce(
-                (acc, i) => [
-                  ...acc,
-                  { start: msSkill[i * 2], end: msSkill[i * 2 + 1] },
-                ],
-                [] as { start: number; end: number }[]
-              )
-              const newState: [number, ServantState] = [
-                id,
-                {
-                  disabled: false,
-                  targets: {
-                    ascension: {
-                      disabled: ascentionRanges.start == ascentionRanges.end,
-                      ranges: [ascentionRanges],
-                    },
-                    skill: {
-                      disabled: false,
-                      ranges: skillRanges,
-                    },
-                    appendSkill:
-                      id.toString() in state
-                        ? state[id.toString()].targets.appendSkill
-                        : {
-                            disabled: false,
-                            ranges: range(3).map(() => ({ start: 1, end: 10 })),
-                          },
-                  },
-                },
-              ]
-              return newState
-            })
-        ),
-      }))
     },
-    [initialState, servants, setState]
+    [servants, setState]
   )
   const selectOnFocus = useSelectOnFocus()
 

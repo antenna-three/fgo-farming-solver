@@ -18,6 +18,8 @@ Thank you for considering contributing. This project is my personal project but 
    ```
    npm run format
    npm run lint
+   npm run type-check
+   npm test
    ```
 6.  Commit, Push and Pull Request
 

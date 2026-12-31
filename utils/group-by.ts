@@ -4,7 +4,7 @@ export const groupBy = <K extends PropertyKey, V>(
 ) =>
   array.reduce((obj, cur, idx, src) => {
     const key = getKey(cur, idx, src)
-    ;(obj[key] || (obj[key] = []))!.push(cur)
+    ;(obj[key] || (obj[key] = [])).push(cur)
     return obj
   }, {} as Record<K, V[]>)
 

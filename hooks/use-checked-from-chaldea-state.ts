@@ -18,7 +18,7 @@ const _setChaldeaStateToChecked = (
       ...state,
       ...Object.fromEntries(
         Object.entries(state).map(([id, servantState]) => [
-          [id],
+          id,
           {
             ...servantState,
             disabled: updateChecked(_chaldeaStateToChecked(state))[id] == false,
